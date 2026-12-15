@@ -64,7 +64,7 @@ ETIQUETAS_AMENAZA = {
     "inundaciones": "Inundaciones / lluvias",
     "incendios": "Incendios / quemadas",
     "alimentos": "Inseguridad alimentaria",
-    "arbovirosis": "Dengue / otras arbovirosis",
+    "arbovirosis": "Enfermedades vectoriales",
     "respiratorio": "Calidad del aire / riesgo respiratorio",
     "servicios": "Afectación de servicios de salud",
     "servicios_potencial": "Impacto potencial de servicios de salud",
@@ -76,7 +76,7 @@ ETIQUETAS_AMENAZA_EN = {
     "inundaciones": "Flooding / heavy rainfall",
     "incendios": "Wildfires / burning",
     "alimentos": "Food insecurity",
-    "arbovirosis": "Dengue / other arboviruses",
+    "arbovirosis": "Vector-borne diseases",
     "respiratorio": "Air quality / respiratory risk",
     "servicios": "Health services affected",
     "servicios_potencial": "Potential impact on health services",
@@ -97,6 +97,7 @@ MAPEO_ICONOS = {
 # POSICIONES DEL MAPA / CALLOUTS
 # ============================================================
 LABELS = {
+    "USA": (-113.0, 43.0, "Estados Unidos"),
     # México se coloca en el área gris de EE. UU. para separarlo de Guatemala.
     "MEX": (-107.0, 36.0, "México"),
     "GTM": (-121.0, 29.0, "Guatemala"),
@@ -123,6 +124,7 @@ LABELS = {
 
 # Solo nombres de países con traducción distinta al inglés.
 NOMBRES_PAISES_EN = {
+    "USA": "United States",
     "MEX": "Mexico",
     "PAN": "Panama",
     "PER": "Peru",
@@ -132,6 +134,7 @@ NOMBRES_PAISES_EN = {
 }
 
 TARGET = {
+    "USA": (-118.4, 34.2),
     "MEX": (-102.0, 23.5), "GTM": (-90.4, 15.7), "HND": (-86.7, 14.8),
     "SLV": (-88.9, 13.7), "CRI": (-84.2, 9.8), "PAN": (-80.3, 8.5),
     "COL": (-74.5, 4.2), "ECU": (-78.4, -1.5), "PER": (-75.5, -9.5),
@@ -141,6 +144,7 @@ TARGET = {
 }
 
 ROUTES = {
+    "USA": [(-113.0, 39.0), (-118.4, 36.5), TARGET["USA"]],
     # Línea recta vertical desde México hacia el bloque ubicado en EE. UU.
     "MEX": [(-102.0, 30.0), TARGET["MEX"]],
     # Guatemala se mantiene por debajo de la ruta de México.
@@ -427,14 +431,16 @@ def main(idioma="es"):
     fig=plt.figure(figsize=(13,8.5),facecolor="white")
     fig.add_artist(Rectangle((.020,0),.620,1.0,transform=fig.transFigure,facecolor=AZUL_MAR,edgecolor="none",zorder=-10,clip_on=False))
     ax=fig.add_axes([.020,0,.620,1.0]); ax_leg=fig.add_axes([.655,.205,.310,.735]); ax_logo=fig.add_axes([.650,.005,.340,.195])
-    ax.set_facecolor(AZUL_MAR); ax.set_xlim(-121.5,-31); ax.set_ylim(-58,37.5); ax.set_aspect("equal",adjustable="box")
-    ax.add_patch(Rectangle((-121.5,-58),90.5,95.5,facecolor=AZUL_MAR,edgecolor="none",zorder=0))
+    ax.set_facecolor(AZUL_MAR); ax.set_xlim(-121.5,-31); ax.set_ylim(-58,46 if n >= 4 else 37.5); ax.set_aspect("equal",adjustable="box")
+    ax.add_patch(Rectangle((-121.5,-58),90.5,104 if n >= 4 else 95.5,facecolor=AZUL_MAR,edgecolor="none",zorder=0))
     americas.plot(ax=ax,color=GRIS_BASE,edgecolor=BLANCO,linewidth=.46,zorder=1)
     for prioridad,color in COLORES_PRIORIDAD.items():
         sub=americas[americas["prioridad"]==prioridad]
         if not sub.empty: sub.plot(ax=ax,color=color,edgecolor=BLANCO,linewidth=.88,zorder=3)
 
     for iso,(x,y,nombre) in LABELS.items():
+        if iso == "USA" and (n < 4 or not amenazas_por_iso.get(iso)):
+            continue
         nombre_mapa = NOMBRES_PAISES_EN.get(iso, nombre) if idioma == "en" else nombre
         ax.text(x,y,nombre_mapa,fontsize=8.6,fontweight="bold",color=TEXTO,ha="left",va="center",zorder=30)
         poner_iconos(
@@ -496,6 +502,9 @@ def main(idioma="es"):
             va="center",
             transform=ax_leg.transAxes,
         )
+
+    if n == 4:
+        ax_leg.text(.5,.007,"DRAFT · planned cutoff 18 Dec 2026" if idioma == "en" else "BORRADOR · corte previsto 18 dic 2026",fontsize=8,ha="center",va="bottom",color=AZUL_OPS,transform=ax_leg.transAxes)
 
     ax_logo.axis("off")
     ruta_logo = RUTA_LOGO_EN if idioma == "en" else RUTA_LOGO

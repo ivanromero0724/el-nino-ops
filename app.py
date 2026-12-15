@@ -37,7 +37,7 @@ AMENAZAS = {
     "Inundaciones / lluvias": ("icono_inundaciones", "inundaciones"),
     "Incendios / quemadas": ("icono_incendios", "incendios"),
     "Inseguridad alimentaria": ("icono_alimentos", "alimentos"),
-    "Dengue / otras arbovirosis": ("icono_arbovirosis", "arbovirosis"),
+    "Enfermedades vectoriales / arbovirosis": ("icono_arbovirosis", "arbovirosis"),
     "Calidad del aire / riesgo respiratorio": ("icono_respiratorio", "respiratorio"),
     "Afectación de servicios de salud": ("icono_servicios", "servicios"),
     "Impacto potencial de servicios de salud": ("icono_servicios_potencial", "servicios_potencial"),
@@ -46,6 +46,7 @@ AMENAZAS = {
 # Ajustes exclusivos del dashboard interactivo para dar más aire a los callouts.
 # No modifican las posiciones del mapa estático de SitRep.
 CALLOUT_ROUTES_DASHBOARD = {
+    "USA": [(-113.0, 39.0), (-118.4, 36.5), (-118.4, 34.2)],
     # México / Centroamérica: filas amplias y separadas.
     "MEX": [(-101.0, 34.0), (-101.5, 29.5), (-102.0, 23.5)],
     "GTM": [(-114.0, 27.0), (-104.0, 26.0), (-96.0, 21.0), (-90.4, 15.7)],
@@ -351,6 +352,9 @@ def _construir_folium(frame_globals):
 
     for _, fila in filtrado.iterrows():
         iso = str(fila.get("iso3", "")).upper().strip()
+
+        if iso == "USA" and int(fila.get("sitrep_numero", 0) or 0) < 4:
+            continue
 
         if iso in dashboard_especial:
             cfg = dashboard_especial[iso]

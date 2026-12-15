@@ -42,7 +42,7 @@ AMENAZAS = {
     "Inundaciones / lluvias": ("icono_inundaciones", "inundaciones"),
     "Incendios / quemadas": ("icono_incendios", "incendios"),
     "Inseguridad alimentaria": ("icono_alimentos", "alimentos"),
-    "Dengue / otras arbovirosis": ("icono_arbovirosis", "arbovirosis"),
+    "Enfermedades vectoriales / arbovirosis": ("icono_arbovirosis", "arbovirosis"),
     "Calidad del aire / riesgo respiratorio": ("icono_respiratorio", "respiratorio"),
     "Afectación de servicios de salud": ("icono_servicios", "servicios"),
     "Impacto potencial de servicios de salud": ("icono_servicios_potencial", "servicios_potencial"),
@@ -53,7 +53,7 @@ AMENAZAS_CORTAS = {
     "Inundaciones / lluvias": "Inundaciones",
     "Incendios / quemadas": "Incendios",
     "Inseguridad alimentaria": "Inseguridad alimentaria",
-    "Dengue / otras arbovirosis": "Arbovirosis",
+    "Enfermedades vectoriales / arbovirosis": "Vectoriales",
     "Calidad del aire / riesgo respiratorio": "Aire",
     "Afectación de servicios de salud": "Afectación servicios",
     "Impacto potencial de servicios de salud": "Impacto potencial servicios",
@@ -760,6 +760,78 @@ def texto_html(valor, fallback="Sin información reportada"):
     return html.escape(texto(valor, fallback)).replace("\n", "<br>")
 
 
+ETIQUETAS_CIFRAS_SITREP4 = {
+    "HND": {
+        "personas_inseguridad_alimentaria_min": "Personas CIF 3+ (proy. oct–feb)",
+        "personas_emergencia_alimentaria": "Personas CIF 4 (proyección)",
+        "municipios_afectados": "Municipios en alerta roja (reporte secundario)"
+    },
+    "GTM": {
+        "personas_afectadas": "Afectados por lluvias (antecedente)",
+        "muertes": "Fallecidos por lluvias (antecedente)",
+        "personas_inseguridad_alimentaria_min": "Personas CIF 3+ (proyección 19-nov)",
+        "personas_emergencia_alimentaria": "Personas CIF 4 (proyección 19-nov)"
+    },
+    "PAN": {
+        "personas_afectadas": "Afectados por inundaciones (antecedente, más de)"
+    },
+    "COL": {
+        "personas_afectadas": "Personas impactadas (nota regional; corte no detallado)"
+    },
+    "PER": {
+        "personas_afectadas": "Personas impactadas en Tumbes (nota regional)",
+        "muertes": "Fallecidos por lluvias (dic-2025–ago-2026)",
+        "municipios_afectados": "Distritos en emergencia (antecedente)",
+        "establecimientos_salud_afectados": "Establecimientos afectados y operativos en Piura (26-nov)"
+    },
+    "BOL": {
+        "familias_afectadas": "Familias por sequía (más de; fuente secundaria)",
+        "municipios_afectados": "Municipios por sequía (fuente secundaria)",
+        "muertes": "Fallecido por incendio (antec.; fuente secundaria)"
+    },
+    "ECU": {
+        "personas_afectadas": "Personas afectadas (14-dic)",
+        "personas_damnificadas": "Personas damnificadas (14-dic)",
+        "muertes": "Fallecidos por lluvias (14-dic)",
+        "heridos": "Heridos por lluvias (14-dic)",
+        "establecimientos_salud_afectados": "Centros de salud afectados (14-dic; operatividad no detallada)"
+    },
+    "BRA": {
+        "personas_afectadas": "Afectados en Rio Grande do Sul (más de; 22-nov)",
+        "muertes": "Fallecidos en Rio Grande do Sul (22-nov)",
+        "municipios_afectados": "Municipios afectados en Rio Grande do Sul",
+        "establecimientos_salud_afectados": "Establecimientos identificados en Tupanciretã (20-nov)"
+    },
+    "CHL": {
+        "personas_afectadas": "Personas impactadas (nota regional)",
+        "muertes": "Fallecidos por temporal (antec. julio)",
+        "establecimientos_salud_afectados": "Clínica afectada (antec. 8-oct)"
+    },
+    "ARG": {
+        "personas_afectadas": "Evacuados y autoevacuados (16-nov; fuente secundaria)",
+        "muertes": "Fallecidos (antecedente, fuente secundaria)"
+    },
+    "URY": {
+        "personas_afectadas": "Personas impactadas (nota regional)"
+    },
+    "PRY": {
+        "personas_afectadas": "Personas desplazadas (aprox., 14-dic)",
+        "familias_afectadas": "Familias desplazadas (aprox., 14-dic)",
+        "muertes": "Fallecidos (directos e indirectos, fuente secundaria)"
+    },
+    "VCT": {
+        "personas_afectadas": "Personas impactadas (nota regional)",
+        "establecimientos_salud_afectados": "Establecimientos afectados (antecedente octubre)"
+    },
+    "MEX": {
+        "muertes": "Fallecido por inundaciones (fuente secundaria)"
+    },
+    "USA": {
+        "muertes": "Fallecidos por lluvias en California"
+    }
+}
+
+
 def etiqueta_cifra(fila, columna):
     """Etiqueta una cifra con unidad, periodo y contexto cuando aplica."""
     etiqueta = CIFRAS[columna]
@@ -769,6 +841,9 @@ def etiqueta_cifra(fila, columna):
     elif int(fila.get("sitrep_numero", 0) or 0) == 3:
         iso = texto(fila.get("iso3"), "").upper()
         etiqueta = ETIQUETAS_CIFRAS_SITREP3.get(iso, {}).get(columna, etiqueta)
+    elif int(fila.get("sitrep_numero", 0) or 0) == 4:
+        iso = texto(fila.get("iso3"), "").upper()
+        etiqueta = ETIQUETAS_CIFRAS_SITREP4.get(iso, {}).get(columna, etiqueta)
     return etiqueta
 
 
@@ -880,7 +955,8 @@ SUBREGION_COLORES = {
 def sitrep_etiqueta(fila):
     numero = int(fila["sitrep_numero"]) if pd.notna(fila["sitrep_numero"]) else "—"
     fecha = fila["fecha_corte"].strftime("%d/%m/%Y") if pd.notna(fila["fecha_corte"]) else "sin fecha"
-    return f"SitRep {numero:02d} · {fecha}" if isinstance(numero, int) else f"SitRep {numero} · {fecha}"
+    sufijo = " · Borrador" if numero == 4 else ""
+    return (f"SitRep {numero:02d} · {fecha}" if isinstance(numero, int) else f"SitRep {numero} · {fecha}") + sufijo
 
 
 def section_header(titulo, subtitulo=None):
@@ -1296,7 +1372,7 @@ def _estado_indicador(fila, columna, dominio="amenaza"):
 
     # SitRep 3: las marcas de la Tabla 1 son la fuente, sin inferencias a partir
     # de narrativas; una celda vacía permanece vacía.
-    if int(fila.get("sitrep_numero", 0) or 0) == 3 and dominio not in {"servicio", "servicio_potencial"}:
+    if int(fila.get("sitrep_numero", 0) or 0) >= 3 and dominio not in {"servicio", "servicio_potencial"}:
         return texto(fila.get("simbolo_" + columna.removeprefix("icono_")), "")
 
     if dominio == "servicio_potencial":
@@ -1446,18 +1522,19 @@ def tabla_sintesis_regional_html(datos, vista="Resumida"):
         categories=SUBREGION_ORDEN + ["Sin subregión"],
         ordered=True,
     )
-    es_tabla1 = bool(tmp["sitrep_numero"].eq(3).all())
+    es_tabla1 = bool(tmp["sitrep_numero"].ge(3).all())
     if es_tabla1:
         # La Tabla 1 ordena las subregiones distinto del resto del tablero.
         orden_word = ["América Central", "Subregión Andina", "Brasil y Cono Sur", "Caribe", "América del Norte"]
         tmp["_suborden"] = pd.Categorical(tmp["subregion"], categories=orden_word + ["Sin subregión"], ordered=True)
         # Tabla 1 del Word: el último renglón reúne Canadá y Estados Unidos.
         # Con filtros individuales, cada uno vuelve a mostrarse por separado.
-        if {"CAN", "USA"}.issubset(set(tmp["iso3"])):
-            tmp = tmp[tmp["iso3"] != "USA"].copy()
-        else:
-            mask_norte = tmp["iso3"].isin(["CAN", "USA"])
-            tmp.loc[mask_norte, "tabla1_pais"] = tmp.loc[mask_norte, "pais"]
+        if tmp["sitrep_numero"].eq(3).all():
+            if {"CAN", "USA"}.issubset(set(tmp["iso3"])):
+                tmp = tmp[tmp["iso3"] != "USA"].copy()
+            else:
+                mask_norte = tmp["iso3"].isin(["CAN", "USA"])
+                tmp.loc[mask_norte, "tabla1_pais"] = tmp.loc[mask_norte, "pais"]
         tmp["_orden_tabla1"] = pd.to_numeric(tmp["tabla1_orden"], errors="coerce").fillna(999)
         tmp = tmp.sort_values(["_suborden", "_orden_tabla1"])
     else:
@@ -2054,6 +2131,9 @@ with st.container(border=True):
             width="stretch",
         )
 
+if sitrep_id == "SITREP_04_2026-12-18":
+    st.info("**SitRep 4 — primer borrador.** Corte y publicación previstos: 18/12/2026. Información preliminar sujeta a validación institucional.")
+
 filtrado = actual.copy()
 if filtro_sub:
     filtrado = filtrado[filtrado["subregion"].isin(filtro_sub)]
@@ -2071,7 +2151,7 @@ k1, k2, k3, k4, k5 = st.columns(5, gap="medium")
 k1.metric("Países", int(len(filtrado)))
 k2.metric("Países en prioridad alta", int((filtrado["prioridad"] == "Alta").sum()))
 k3.metric("Países en prioridad media", int((filtrado["prioridad"] == "Media").sum()))
-k4.metric("Países con declaratoria activa", int(filtrado["declaratoria_activa"].apply(es_activo).sum()))
+k4.metric("Países con declaratoria reportada" if sitrep_id == "SITREP_04_2026-12-18" else "Países con declaratoria activa", int(filtrado["declaratoria_activa"].apply(es_activo).sum()))
 k5.metric("Países con impacto en salud documentado", int(filtrado["impacto_salud_documentado"].apply(es_impacto).sum()))
 
 # Mapa y resumen
@@ -2135,14 +2215,14 @@ with col_resumen:
 # Síntesis regional por país y territorio
 section_header(
     "Síntesis regional por país y territorio",
-    "Correspondencia con la Tabla 1 del SitRep 3" if sitrep_id == "SITREP_03_2026-11-18" else "Lectura rápida del corte seleccionado, inspirada en la tabla de síntesis del SitRep",
+    f"Correspondencia con la Tabla 1 del SitRep {int(actual['sitrep_numero'].iloc[0])}" if int(actual["sitrep_numero"].iloc[0]) >= 3 else "Lectura rápida del corte seleccionado, inspirada en la tabla de síntesis del SitRep",
 )
 vista_sintesis = st.radio(
     "Vista de la tabla",
     ["Resumida", "Completa"],
     horizontal=True,
-    index=1 if sitrep_id == "SITREP_03_2026-11-18" else 0,
-    key="vista_sintesis_regional_v3" if sitrep_id == "SITREP_03_2026-11-18" else "vista_sintesis_regional",
+    index=1 if int(actual["sitrep_numero"].iloc[0]) >= 3 else 0,
+    key=f"vista_sintesis_regional_{sitrep_id}",
     label_visibility="collapsed",
 )
 st.markdown(leyenda_sintesis_html(), unsafe_allow_html=True)
