@@ -431,8 +431,14 @@ def main(idioma="es"):
     fig=plt.figure(figsize=(13,8.5),facecolor="white")
     fig.add_artist(Rectangle((.020,0),.620,1.0,transform=fig.transFigure,facecolor=AZUL_MAR,edgecolor="none",zorder=-10,clip_on=False))
     ax=fig.add_axes([.020,0,.620,1.0]); ax_leg=fig.add_axes([.655,.205,.310,.735]); ax_logo=fig.add_axes([.650,.005,.340,.195])
-    ax.set_facecolor(AZUL_MAR); ax.set_xlim(-121.5,-31); ax.set_ylim(-58,46 if n >= 4 else 37.5); ax.set_aspect("equal",adjustable="box")
-    ax.add_patch(Rectangle((-121.5,-58),90.5,104 if n >= 4 else 95.5,facecolor=AZUL_MAR,edgecolor="none",zorder=0))
+    # Desde el SitRep 4 se amplía el encuadre al oeste y al norte para
+    # incluir la costa pacífica y todo el territorio continental contiguo
+    # de Estados Unidos, con margen de océano. Se preservan los cortes anteriores.
+    oeste, este, sur, norte = (-130.0, -31.0, -58.0, 51.0) if n >= 4 else (-121.5, -31.0, -58.0, 37.5)
+    ax.set_facecolor(AZUL_MAR)
+    ax.set_xlim(oeste, este); ax.set_ylim(sur, norte)
+    ax.set_aspect("equal", adjustable="box")
+    ax.add_patch(Rectangle((oeste, sur), este-oeste, norte-sur, facecolor=AZUL_MAR, edgecolor="none", zorder=0))
     americas.plot(ax=ax,color=GRIS_BASE,edgecolor=BLANCO,linewidth=.46,zorder=1)
     for prioridad,color in COLORES_PRIORIDAD.items():
         sub=americas[americas["prioridad"]==prioridad]
@@ -502,9 +508,6 @@ def main(idioma="es"):
             va="center",
             transform=ax_leg.transAxes,
         )
-
-    if n == 4:
-        ax_leg.text(.5,.007,"DRAFT · planned cutoff 18 Dec 2026" if idioma == "en" else "BORRADOR · corte previsto 18 dic 2026",fontsize=8,ha="center",va="bottom",color=AZUL_OPS,transform=ax_leg.transAxes)
 
     ax_logo.axis("off")
     ruta_logo = RUTA_LOGO_EN if idioma == "en" else RUTA_LOGO

@@ -955,8 +955,7 @@ SUBREGION_COLORES = {
 def sitrep_etiqueta(fila):
     numero = int(fila["sitrep_numero"]) if pd.notna(fila["sitrep_numero"]) else "—"
     fecha = fila["fecha_corte"].strftime("%d/%m/%Y") if pd.notna(fila["fecha_corte"]) else "sin fecha"
-    sufijo = " · Borrador" if numero == 4 else ""
-    return (f"SitRep {numero:02d} · {fecha}" if isinstance(numero, int) else f"SitRep {numero} · {fecha}") + sufijo
+    return f"SitRep {numero:02d} · {fecha}" if isinstance(numero, int) else f"SitRep {numero} · {fecha}"
 
 
 def section_header(titulo, subtitulo=None):
@@ -2132,7 +2131,7 @@ with st.container(border=True):
         )
 
 if sitrep_id == "SITREP_04_2026-12-18":
-    st.info("**SitRep 4 — primer borrador.** Corte y publicación previstos: 18/12/2026. Información preliminar sujeta a validación institucional.")
+    st.caption("Corte previsto: 18/12/2026. Información preliminar sujeta a validación institucional.")
 
 filtrado = actual.copy()
 if filtro_sub:
