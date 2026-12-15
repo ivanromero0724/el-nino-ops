@@ -134,7 +134,8 @@ NOMBRES_PAISES_EN = {
 }
 
 TARGET = {
-    "USA": (-118.4, 34.2),
+    # Punto de referencia nacional (no localización del evento en California).
+    "USA": (-99.0, 39.5),
     "MEX": (-102.0, 23.5), "GTM": (-90.4, 15.7), "HND": (-86.7, 14.8),
     "SLV": (-88.9, 13.7), "CRI": (-84.2, 9.8), "PAN": (-80.3, 8.5),
     "COL": (-74.5, 4.2), "ECU": (-78.4, -1.5), "PER": (-75.5, -9.5),
@@ -144,7 +145,7 @@ TARGET = {
 }
 
 ROUTES = {
-    "USA": [(-113.0, 39.0), (-118.4, 36.5), TARGET["USA"]],
+    "USA": [(-107.4, 40.0), TARGET["USA"]],
     # Línea recta vertical desde México hacia el bloque ubicado en EE. UU.
     "MEX": [(-102.0, 30.0), TARGET["MEX"]],
     # Guatemala se mantiene por debajo de la ruta de México.

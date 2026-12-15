@@ -47,7 +47,7 @@ AMENAZAS = {
 # No modifican las posiciones del mapa estático de SitRep.
 CALLOUT_ROUTES_DASHBOARD = {
     # Separación vertical respecto de México para evitar solapes al zoom inicial.
-    "USA": [(-113.0, 45.0), (-118.4, 39.0), (-118.4, 34.2)],
+    "USA": [(-96.0, 45.0), mapa_ref.TARGET["USA"]],
     # México / Centroamérica: filas amplias y separadas.
     "MEX": [(-101.0, 34.0), (-101.5, 29.5), (-102.0, 23.5)],
     "GTM": [(-114.0, 27.0), (-104.0, 26.0), (-96.0, 21.0), (-90.4, 15.7)],
