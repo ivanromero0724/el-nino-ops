@@ -48,6 +48,7 @@ AMENAZAS = {
 CALLOUT_ROUTES_DASHBOARD = {
     # Separación vertical respecto de México para evitar solapes al zoom inicial.
     "USA": [(-96.0, 45.0), mapa_ref.TARGET["USA"]],
+    "VEN": [(-58.0, 0.0), (-63.0, 0.0), mapa_ref.TARGET["VEN"]],
     # México / Centroamérica: filas amplias y separadas.
     "MEX": [(-101.0, 34.0), (-101.5, 29.5), (-102.0, 23.5)],
     "GTM": [(-114.0, 27.0), (-104.0, 26.0), (-96.0, 21.0), (-90.4, 15.7)],
@@ -64,7 +65,7 @@ CALLOUT_ROUTES_DASHBOARD = {
     # Orden visual Caribe oriental: San Vicente arriba, Trinidad y Tobago abajo.
     # Los corredores quedan separados para que las líneas no se crucen.
     "VCT": [(-50.0, 20.5), (-55.5, 20.5), (-59.2, 15.8), (-61.2, 13.2)],
-    "TTO": [(-50.0, 7.5), (-56.0, 7.5), (-59.3, 9.0), (-61.2, 10.5)],
+    "TTO": [(-50.0, 8.2), (-56.0, 8.2), (-59.3, 9.0), (-61.2, 10.5)],
 
     # Costa pacífica de Sudamérica: columnas y filas separadas.
     "COL": [(-94.0, -4.5), (-85.0, -4.5), (-78.5, 0.5), (-74.5, 4.2)],

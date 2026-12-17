@@ -785,9 +785,9 @@ ETIQUETAS_CIFRAS_SITREP4 = {
         "establecimientos_salud_afectados": "Establecimientos afectados y operativos en Piura (26-nov)"
     },
     "BOL": {
-        "familias_afectadas": "Familias por sequía (más de; fuente secundaria)",
-        "municipios_afectados": "Municipios por sequía (fuente secundaria)",
-        "muertes": "Fallecido por incendio (antec.; fuente secundaria)"
+        "familias_afectadas": "Familias afectadas o damnificadas por eventos adversos (15-dic)",
+        "municipios_afectados": "Municipios afectados por eventos adversos (15-dic)",
+        "muertes": "Fallecidos por eventos adversos desde junio (15-dic)"
     },
     "ECU": {
         "personas_afectadas": "Personas afectadas (14-dic)",

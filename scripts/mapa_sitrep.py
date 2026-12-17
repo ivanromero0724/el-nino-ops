@@ -109,6 +109,7 @@ LABELS = {
     "ECU": (-100.0, -8.7, "Ecuador"),
     "PER": (-100.0, -17.0, "Perú"),
     "BOL": (-87.0, -28.7, "Bolivia"),
+    "VEN": (-58.5, 0.8, "Venezuela"),
     "BRA": (-44.0, -7.3, "Brasil"),
     "CHL": (-113.0, -37.0, "Chile"),
     # Argentina se ubica abajo y a la izquierda de Uruguay para mantener
@@ -136,6 +137,7 @@ NOMBRES_PAISES_EN = {
 TARGET = {
     # Punto de referencia nacional (no localización del evento en California).
     "USA": (-99.0, 39.5),
+    "VEN": (-66.5, 7.0),
     "MEX": (-102.0, 23.5), "GTM": (-90.4, 15.7), "HND": (-86.7, 14.8),
     "SLV": (-88.9, 13.7), "CRI": (-84.2, 9.8), "PAN": (-80.3, 8.5),
     "COL": (-74.5, 4.2), "ECU": (-78.4, -1.5), "PER": (-75.5, -9.5),
@@ -146,6 +148,7 @@ TARGET = {
 
 ROUTES = {
     "USA": [(-107.4, 40.0), TARGET["USA"]],
+    "VEN": [(-59.0, 0.2), (-63.0, 0.2), TARGET["VEN"]],
     # Línea recta vertical desde México hacia el bloque ubicado en EE. UU.
     "MEX": [(-102.0, 30.0), TARGET["MEX"]],
     # Guatemala se mantiene por debajo de la ruta de México.
@@ -178,6 +181,7 @@ TAMANOS_ICONOS = {
     # Brasil concentra varios pictogramas en el SitRep actual; se reduce
     # ligeramente el tamaño para mantenerlos dentro del área cartográfica.
     "BRA": 22,
+    "VEN": 21,
 }
 DESPLAZAMIENTO_ICONOS_X = {
     "COL": -6.0,
@@ -446,7 +450,7 @@ def main(idioma="es"):
         if not sub.empty: sub.plot(ax=ax,color=color,edgecolor=BLANCO,linewidth=.88,zorder=3)
 
     for iso,(x,y,nombre) in LABELS.items():
-        if iso == "USA" and (n < 4 or not amenazas_por_iso.get(iso)):
+        if iso in {"USA", "VEN"} and (n < 4 or not amenazas_por_iso.get(iso)):
             continue
         nombre_mapa = NOMBRES_PAISES_EN.get(iso, nombre) if idioma == "en" else nombre
         ax.text(x,y,nombre_mapa,fontsize=8.6,fontweight="bold",color=TEXTO,ha="left",va="center",zorder=30)
@@ -455,7 +459,7 @@ def main(idioma="es"):
             x + .15 + DESPLAZAMIENTO_ICONOS_X.get(iso, 0),
             y + DESPLAZAMIENTO_ICONOS_Y + DESPLAZAMIENTO_ICONOS_Y_EXTRA.get(iso, 0),
             amenazas_por_iso.get(iso, []),
-            size=TAMANOS_ICONOS.get(iso, 26),
+            size=22 if iso == "BOL" and len(amenazas_por_iso.get(iso, [])) >= 6 else TAMANOS_ICONOS.get(iso, 26),
             max_por_fila=MAX_ICONOS_POR_FILA.get(iso),
         )
         ruta=ROUTES[iso]

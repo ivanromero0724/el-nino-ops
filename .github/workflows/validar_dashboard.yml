@@ -81,6 +81,18 @@ jobs:
           }
           print("OK: SitRep 2 y servicios de salud validados")
 
+          s4 = df[df["sitrep_id"] == "SITREP_04_2026-12-18"].copy()
+          assert len(s4) == 22 and s4["iso3"].is_unique
+          assert s4["prioridad"].value_counts().to_dict() == {"Alta": 9, "Media": 6, "Baja": 6, "Sin priorización": 1}
+          assert (s4["simbolo_agua"] == "●").sum() == 12
+          assert (s4["servicios_observado_simbolo"] == "●").sum() == 8
+          assert ((s4["servicios_potencial_simbolo"] == "○") & s4["servicios_observado_simbolo"].isna()).sum() == 4
+          assert ((s4["icono_servicios_potencial"] == 1) & (s4["icono_servicios"] == 0)).sum() == 7
+          bol = s4.set_index("iso3").loc["BOL"]
+          assert (bol["familias_afectadas"], bol["municipios_afectados"], bol["muertes"]) == (403799, 225, 15)
+          assert s4.set_index("iso3").loc["VEN", "prioridad"] == "Baja"
+          print("OK: SitRep 4 actualizado, Venezuela y Bolivia validados")
+
           # Jerarquía visual de servicios de salud:
           # si hay observado + potencial, el mapa debe mostrar solo observado.
           from app import _amenazas_activas, AMENAZAS
