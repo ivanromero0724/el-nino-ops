@@ -199,6 +199,35 @@ MAX_ICONOS_POR_FILA = {
     "BRA": 4,
 }
 
+# Distribución del mapa exportable desde SitRep 4. El encuadre ampliado
+# permite aprovechar el Pacífico sin colocar pictogramas sobre otros países.
+# LABELS y ROUTES originales se conservan para el dashboard interactivo y
+# para reproducir las ediciones anteriores.
+LABELS_PACIFICO_SITREP4 = {
+    "GTM": (-126.0, 29.8, "Guatemala"),
+    "HND": (-126.0, 22.3, "Honduras"),
+    "SLV": (-126.0, 14.8, "El Salvador"),
+    "CRI": (-126.0, 7.3, "Costa Rica"),
+    "PAN": (-126.0, -0.2, "Panamá"),
+    "COL": (-112.0, -7.7, "Colombia"),
+    "ECU": (-112.0, -15.0, "Ecuador"),
+    "PER": (-112.0, -22.3, "Perú"),
+    "BOL": (-107.0, -30.5, "Bolivia"),
+    "CHL": (-119.0, -46.0, "Chile"),
+}
+ROUTES_PACIFICO_SITREP4 = {
+    "GTM": [(-100.0, 26.6), (-97.0, 22.0), (-95.0, 19.0), TARGET["GTM"]],
+    "HND": [(-99.2, 19.3), (-96.0, 18.4), (-93.0, 16.0), TARGET["HND"]],
+    "SLV": [(-104.5, 11.8), (-99.0, 11.8), (-94.0, 12.4), TARGET["SLV"]],
+    "CRI": [(-104.5, 4.3), (-99.0, 4.3), (-93.0, 5.5), (-88.0, 7.8), TARGET["CRI"]],
+    "PAN": [(-110.0, -3.2), (-98.0, -3.2), (-90.0, 0.0), (-82.0, 6.5), TARGET["PAN"]],
+    "COL": [(-82.5, -10.7), (-80.0, -10.7), (-76.3, -3.4), TARGET["COL"]],
+    "ECU": [(-90.0, -18.0), (-83.0, -18.0), (-80.5, -7.0), TARGET["ECU"]],
+    "PER": [(-87.0, -25.3), (-83.0, -25.3), (-78.5, -12.0), TARGET["PER"]],
+    "BOL": [(-92.0, -30.5), (-74.5, -30.5), (-67.5, -21.5), TARGET["BOL"]],
+    "CHL": [(-102.0, -49.0), (-87.0, -49.0), (-76.0, -38.0), TARGET["CHL"]],
+}
+
 # ============================================================
 # CARGA DE LA BASE
 # ============================================================
@@ -449,26 +478,32 @@ def main(idioma="es"):
         sub=americas[americas["prioridad"]==prioridad]
         if not sub.empty: sub.plot(ax=ax,color=color,edgecolor=BLANCO,linewidth=.88,zorder=3)
 
-    for iso,(x,y,nombre) in LABELS.items():
+    labels_export = {**LABELS, **LABELS_PACIFICO_SITREP4} if n >= 4 else LABELS
+    routes_export = {**ROUTES, **ROUTES_PACIFICO_SITREP4} if n >= 4 else ROUTES
+    for iso,(x,y,nombre) in labels_export.items():
         if iso in {"USA", "VEN"} and (n < 4 or not amenazas_por_iso.get(iso)):
             continue
         nombre_mapa = NOMBRES_PAISES_EN.get(iso, nombre) if idioma == "en" else nombre
         ax.text(x,y,nombre_mapa,fontsize=8.6,fontweight="bold",color=TEXTO,ha="left",va="center",zorder=30)
+        amenazas = amenazas_por_iso.get(iso, [])
+        bolivia_dos_filas = n >= 4 and iso == "BOL" and len(amenazas) > 3
+        dx = 0 if n >= 4 and iso == "COL" else DESPLAZAMIENTO_ICONOS_X.get(iso, 0)
+        dy = -4.0 if bolivia_dos_filas else DESPLAZAMIENTO_ICONOS_Y_EXTRA.get(iso, 0)
         poner_iconos(
             ax,
-            x + .15 + DESPLAZAMIENTO_ICONOS_X.get(iso, 0),
-            y + DESPLAZAMIENTO_ICONOS_Y + DESPLAZAMIENTO_ICONOS_Y_EXTRA.get(iso, 0),
-            amenazas_por_iso.get(iso, []),
-            size=22 if iso == "BOL" and len(amenazas_por_iso.get(iso, [])) >= 6 else TAMANOS_ICONOS.get(iso, 26),
-            max_por_fila=MAX_ICONOS_POR_FILA.get(iso),
+            x + .15 + dx,
+            y + DESPLAZAMIENTO_ICONOS_Y + dy,
+            amenazas,
+            size=22 if bolivia_dos_filas else TAMANOS_ICONOS.get(iso, 26),
+            max_por_fila=3 if bolivia_dos_filas else MAX_ICONOS_POR_FILA.get(iso),
         )
-        ruta=ROUTES[iso]
+        ruta=routes_export[iso]
         ax.plot([p[0] for p in ruta],[p[1] for p in ruta],color=AZUL_LINEA,linewidth=.70,solid_capstyle="round",solid_joinstyle="round",zorder=10)
         tx,ty=TARGET[iso]; ax.scatter([tx],[ty],s=10,color=AZUL_LINEA,zorder=11)
 
     oceano_pacifico = "P a c i f i c\nO c e a n" if idioma == "en" else "O c é a n o\nP a c í f i c o"
     oceano_atlantico = "A t l a n t i c\nO c e a n" if idioma == "en" else "O c é a n o\nA t l á n t i c o"
-    ax.text(-110,-32.8,oceano_pacifico,fontsize=8,fontstyle="italic",color=AZUL_OCEANO,ha="center")
+    ax.text(-121.0 if n >= 4 else -110,-35.5 if n >= 4 else -32.8,oceano_pacifico,fontsize=8,fontstyle="italic",color=AZUL_OCEANO,ha="center")
     ax.text(-39,-34.0,oceano_atlantico,fontsize=8,fontstyle="italic",color=AZUL_OCEANO,ha="center")
     ax.set_axis_off()
 
